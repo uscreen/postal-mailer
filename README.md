@@ -193,7 +193,7 @@ All options can be managed via `.env` file and/or inline configuration as seen a
 
 ## API
 
-### mailer.sendMail({ template, data, to, subject, locale = '', from, cc, bcc, attachments })
+### mailer.sendMail({ template, data, to, subject, locale = '', from, cc, bcc, replyTo, attachments })
 
 Send a `template` rendered with `data` `to` a recipient with a `subject`.
 (In an optional language set by `locale`). Returns a Promise.
@@ -218,6 +218,20 @@ Accepted values for `to`, `cc` and `bcc`:
 - an array of addresses — `['alice@example.com', 'bob@example.com']`
 - `to` is **required** and must resolve to at least one address; `cc` and `bcc` are optional
 - for `cc`/`bcc`, `null`, `undefined` and `[]` all mean "no recipients"; falsy entries inside an array (e.g. `['a@example.com', null]`) are dropped
+
+The optional `replyTo` sets the Reply-To address, so replies go there instead of
+to the sender. It takes a single address string; when omitted, no Reply-To header
+is sent:
+
+```js
+await mailer.sendMail({
+  template: 'newsletter',
+  data,
+  to: 'alice@example.com',
+  replyTo: 'artist@example.com',
+  subject: 'News'
+})
+```
 
 The optional `from` overrides the configured sender, and `attachments` is an array
 of `{ filename, contentType, data }`.

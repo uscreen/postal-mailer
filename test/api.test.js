@@ -242,6 +242,33 @@ describe('sendmail: postal', () => {
     )
   })
 
+  test('should send reply_to when replyTo is set', async () => {
+    const mock = postalMock(app, 200, { reply_to: 'reply@domain.com' })
+
+    const payload = defaultPayload()
+    payload.replyTo = 'reply@domain.com'
+
+    await app.sendMail(payload)
+    assert.ok(mock.isDone(), 'should send reply_to to postal')
+  })
+
+  test('should not send reply_to when replyTo is omitted', async () => {
+    const mock = postalMock(app, 200, body => !('reply_to' in body))
+
+    await app.sendMail(defaultPayload())
+    assert.ok(mock.isDone(), 'should send without reply_to')
+  })
+
+  test('should fail on non-string replyTo', async () => {
+    const payload = defaultPayload()
+    payload.replyTo = ['reply@domain.com']
+    await assert.rejects(
+      () => app.sendMail(payload),
+      error => error && error.code === 'ERR_ASSERTION',
+      'should fail on array replyTo'
+    )
+  })
+
   test('should send from different sender', async () => {
     const mock = postalMock(app, 200, { from: 'test@somewhere.com' })
 

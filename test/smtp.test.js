@@ -52,6 +52,7 @@ const mailpitClient = host => ({
             cc: fullMsg.Cc?.[0]?.Address || '',
             toAddresses: fullMsg.To?.map(t => t.Address) || [],
             ccAddresses: fullMsg.Cc?.map(c => c.Address) || [],
+            replyToAddresses: fullMsg.ReplyTo?.map(r => r.Address) || [],
             subject: fullMsg.Subject || '',
             html: fullMsg.HTML || '',
             text: fullMsg.Text || '',
@@ -217,6 +218,32 @@ describe('sendmail: smtp', () => {
     payload.bcc.forEach((addr) => {
       assert.ok(message.Raw.To.includes(addr), `should send BCC to ${addr}`)
     })
+  })
+
+  test('should set reply-to when replyTo is given', async () => {
+    const payload = defaultPayload()
+    payload.replyTo = 'reply@domain.com'
+    await app.sendMail(payload)
+
+    const messages = await mpClient.messages()
+    assert.strictEqual(messages.total, 1, 'should have 1 mail sent')
+    assert.deepStrictEqual(
+      messages.items[0].replyToAddresses,
+      ['reply@domain.com'],
+      'should send Reply-To reply@domain.com'
+    )
+  })
+
+  test('should not set reply-to when replyTo is omitted', async () => {
+    await app.sendMail(defaultPayload())
+
+    const messages = await mpClient.messages()
+    assert.strictEqual(messages.total, 1, 'should have 1 mail sent')
+    assert.deepStrictEqual(
+      messages.items[0].replyToAddresses,
+      [],
+      'should send without Reply-To'
+    )
   })
 
   test('should send from different sender', async () => {
