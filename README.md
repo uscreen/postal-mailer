@@ -259,6 +259,14 @@ Compile a `template` with `data` and optional `locale` to an HTML string. Return
 
 ## Changelog
 
+### 3.2.0
+
+- added `headers` to `sendMail` for extra headers (Postal API and SMTP); names `sendMail` sets itself (addresses, content, signature) are refused
+
+### 3.1.0
+
+- added `replyTo` to `sendMail` for a Reply-To address (Postal API and SMTP)
+
 ### 3.0.0
 
 - **BREAKING:** requires Node.js 20 or newer (due to nodemailer 10 upgrade)
