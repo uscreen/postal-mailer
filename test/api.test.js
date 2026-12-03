@@ -269,6 +269,63 @@ describe('sendmail: postal', () => {
     )
   })
 
+  test('should send extra headers when headers are set', async () => {
+    const headers = {
+      'List-Unsubscribe': '<https://example.com/unsubscribe/abc>',
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+    }
+    const mock = postalMock(app, 200, { headers })
+
+    const payload = defaultPayload()
+    payload.headers = headers
+
+    await app.sendMail(payload)
+    assert.ok(mock.isDone(), 'should send headers to postal')
+  })
+
+  test('should fail on a header value with a line break', async () => {
+    const payload = defaultPayload()
+    payload.headers = { 'X-Test': 'a\r\nBcc: someone@domain.com' }
+    await assert.rejects(
+      () => app.sendMail(payload),
+      error => error && error.code === 'ERR_ASSERTION',
+      'should fail on header injection'
+    )
+  })
+
+  test('should fail on a header sendMail sets itself', async () => {
+    for (const name of [
+      'Bcc',
+      'from',
+      'CONTENT-TYPE',
+      'DKIM-Signature'
+    ]) {
+      const payload = defaultPayload()
+      payload.headers = { [name]: 'x' }
+      await assert.rejects(
+        () => app.sendMail(payload),
+        error => error && error.code === 'ERR_ASSERTION',
+        `should fail on ${name}`
+      )
+    }
+  })
+
+  test('should fail on an invalid header name or value', async () => {
+    for (const headers of [
+      { 'X Test': 'a' },
+      { 'X-Test': 1 },
+      ['X-Test']
+    ]) {
+      const payload = defaultPayload()
+      payload.headers = headers
+      await assert.rejects(
+        () => app.sendMail(payload),
+        error => error && error.code === 'ERR_ASSERTION',
+        `should fail on ${JSON.stringify(headers)}`
+      )
+    }
+  })
+
   test('should send from different sender', async () => {
     const mock = postalMock(app, 200, { from: 'test@somewhere.com' })
 

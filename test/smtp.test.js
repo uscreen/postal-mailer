@@ -246,6 +246,21 @@ describe('sendmail: smtp', () => {
     )
   })
 
+  test('should set extra headers when headers are given', async () => {
+    const payload = defaultPayload()
+    payload.headers = {
+      'List-Unsubscribe': '<https://example.com/unsubscribe/abc>',
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+    }
+    await app.sendMail(payload)
+
+    const messages = await mpClient.messages()
+    assert.strictEqual(messages.total, 1, 'should have 1 mail sent')
+    const raw = messages.items[0].Content.Body
+    assert.match(raw, /^List-Unsubscribe: <https:\/\/example\.com\/unsubscribe\/abc>$/m)
+    assert.match(raw, /^List-Unsubscribe-Post: List-Unsubscribe=One-Click$/m)
+  })
+
   test('should send from different sender', async () => {
     const payload = defaultPayload()
     payload.from = 'test@somewhere.com'

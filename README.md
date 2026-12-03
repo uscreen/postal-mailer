@@ -193,7 +193,7 @@ All options can be managed via `.env` file and/or inline configuration as seen a
 
 ## API
 
-### mailer.sendMail({ template, data, to, subject, locale = '', from, cc, bcc, replyTo, attachments })
+### mailer.sendMail({ template, data, to, subject, locale = '', from, cc, bcc, replyTo, headers, attachments })
 
 Send a `template` rendered with `data` `to` a recipient with a `subject`.
 (In an optional language set by `locale`). Returns a Promise.
@@ -229,6 +229,23 @@ await mailer.sendMail({
   data,
   to: 'alice@example.com',
   replyTo: 'artist@example.com',
+  subject: 'News'
+})
+```
+
+The optional `headers` adds extra headers, an object of header name to string
+value (no line breaks; names `sendMail` sets itself, such as `From`, `Bcc` or
+`Content-Type`, are refused), e.g. one-click unsubscribe (RFC 8058):
+
+```js
+await mailer.sendMail({
+  template: 'newsletter',
+  data,
+  to: 'alice@example.com',
+  headers: {
+    'List-Unsubscribe': '<https://example.com/unsubscribe/abc>',
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+  },
   subject: 'News'
 })
 ```
