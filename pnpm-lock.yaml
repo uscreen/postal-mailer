@@ -34,7 +34,7 @@ importers:
         version: 5.4.1(relateurl@0.2.7)(svgo@4.1.0)(typescript@5.9.3)
       nodemailer:
         specifier: ^10.2.1
-        version: 10.6.4
+        version: 10.6.7
     devDependencies:
       '@antfu/eslint-config':
         specifier: ^10.0.0
@@ -2013,8 +2013,8 @@ packages:
     resolution: {integrity: sha512-OmO8+GM1JUZqXET720VrJCwkjUCXmCMQm0Z3UDDRbfNLHS4NEAvY60j5jiFv0tkKw2PNNlqOLhahVmwJIOLDIQ==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.4:
-    resolution: {integrity: sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==}
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
     engines: {node: '>=20.0.0'}
 
   nopt@10.0.1:
@@ -5318,7 +5318,7 @@ snapshots:
 
   node-releases@2.0.60: {}
 
-  nodemailer@10.6.4: {}
+  nodemailer@10.6.7: {}
 
   nopt@10.0.1:
     dependencies:
