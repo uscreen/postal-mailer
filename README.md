@@ -205,7 +205,43 @@ All options can be managed via `.env` file and/or inline configuration as seen a
 Send a `template` rendered with `data` `to` a recepient with a `subject`.
 (In an optional language set by `locale`)
 
+##### Result
+
+The promise resolves to a plain object. `__pmtransport` names the transport used,
+the other fields depend on it.
+
+Postal API:
+
+```js
+{
+  result: {
+    message_id: '…',
+    messages: {
+      'alice@example.com': { id: 1, token: '…' } // one entry per recipient
+    }
+  },
+  __pmtransport: 'postal'
+}
+```
+
+SMTP: `messageId`, `accepted`, `rejected`, `envelope`, `response`, `ehlo`,
+`envelopeTime`, `messageTime`, `messageSize` and `__pmtransport: 'smtp'`.
+
+##### Errors
+
+When sending fails, the promise rejects:
+
+- Postal API: with a plain object of `code` and `message` when Postal refuses the request, with an `Error` on network errors
+- SMTP: with an `Error` with nodemailer's `code`, `responseCode`, `response` and `command`, where available
+
 ## Changelog
+
+### 1.2.1
+
+- security-relevant hardening, updating is recommended for all users; details will follow in a security advisory
+- `sendMail` now resolves to a documented set of fields, see [Result](#result); `client` and, via SMTP, `rejectedErrors` are no longer part of it
+- errors are limited to documented fields, see [Errors](#errors)
+- `mailer.client` is no longer enumerable, so `{ ...mailer }` does not copy it; via Postal API it only has `host` and `makeRequest`
 
 ### 1.1.0
 
