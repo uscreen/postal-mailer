@@ -221,11 +221,47 @@ Accepted values for `to`, `cc` and `bcc`:
 The optional `from` overrides the configured sender, and `attachments` is an array
 of `{ filename, contentType, data }`.
 
+#### Result
+
+The promise resolves to a plain object. `__pmtransport` names the transport used,
+the other fields depend on it.
+
+Postal API:
+
+```js
+{
+  result: {
+    message_id: '…',
+    messages: {
+      'alice@example.com': { id: 1, token: '…' } // one entry per recipient
+    }
+  },
+  __pmtransport: 'postal'
+}
+```
+
+SMTP: `messageId`, `accepted`, `rejected`, `envelope`, `response`, `ehlo`,
+`envelopeTime`, `messageTime`, `messageSize` and `__pmtransport: 'smtp'`.
+
+#### Errors
+
+When sending fails, the promise rejects:
+
+- Postal API: with a plain object of `code` and `message` when Postal refuses the request, with an `Error` on network errors
+- SMTP: with an `Error` with nodemailer's `code`, `responseCode`, `response` and `command`, where available
+
 ### mailer.compileHtmlBody(template, data, locale)
 
 Compile a `template` with `data` and optional `locale` to an HTML string. Returns a Promise.
 
 ## Changelog
+
+### 2.1.2
+
+- security-relevant hardening, updating is recommended for all users; details will follow in a security advisory
+- `sendMail` now resolves to a documented set of fields, see [Result](#result); `client` and, via SMTP, `rejectedErrors` are no longer part of it
+- errors are limited to documented fields, see [Errors](#errors)
+- `mailer.client` is no longer enumerable, so `{ ...mailer }` does not copy it; via Postal API it only has `host` and `makeRequest`
 
 ### 2.1.0
 
