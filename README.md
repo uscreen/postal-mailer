@@ -253,11 +253,47 @@ await mailer.sendMail({
 The optional `from` overrides the configured sender, and `attachments` is an array
 of `{ filename, contentType, data }`.
 
+#### Result
+
+The promise resolves to a plain object. `__pmtransport` names the transport used,
+the other fields depend on it.
+
+Postal API:
+
+```js
+{
+  result: {
+    message_id: '…',
+    messages: {
+      'alice@example.com': { id: 1, token: '…' } // one entry per recipient
+    }
+  },
+  __pmtransport: 'postal'
+}
+```
+
+SMTP: `messageId`, `accepted`, `rejected`, `envelope`, `response`, `ehlo`,
+`envelopeTime`, `messageTime`, `messageSize` and `__pmtransport: 'smtp'`.
+
+#### Errors
+
+When sending fails, the promise rejects with an error:
+
+- Postal API: a `PostalError` with `status`, `code`, `data` (`code` and `message`) and `body`; network errors also carry `cause.code`
+- SMTP: an `Error` with nodemailer's `code`, `responseCode`, `response` and `command`, where available
+
 ### mailer.compileHtmlBody(template, data, locale)
 
 Compile a `template` with `data` and optional `locale` to an HTML string. Returns a Promise.
 
 ## Changelog
+
+### 3.2.1
+
+- security-relevant hardening, updating is recommended for all users; details will follow in a security advisory
+- `sendMail` now resolves to a documented set of fields, see [Result](#result); `client` and, via SMTP, `rejectedErrors` are no longer part of it
+- errors are limited to documented fields, see [Errors](#errors); network errors via Postal API are now a `PostalError` instead of a `TypeError`, `error.cause.code` is kept
+- `mailer.client` is no longer enumerable, so `{ ...mailer }` does not copy it; via Postal API it only has `host` and `makeRequest`
 
 ### 3.2.0
 
