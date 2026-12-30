@@ -245,4 +245,63 @@ another: invalid: line
     // Should still compile successfully, ignoring invalid lines
     assert.match(html, /Content with malformed meta/, 'should compile despite malformed front matter')
   })
+
+  describe('data containing handlebars expressions', () => {
+    const write = (file, content) =>
+      fs.writeFileSync(path.join(testDir, 'de', file), content)
+
+    beforeEach(() => {
+      write('layouts/data.mjml', `<mjml>
+  <mj-head><mj-style>{{{customStyles}}}</mj-style></mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>name:{{name}}|</mj-text>
+        <mj-text>greeting:{{greeting}}|</mj-text>
+        <mj-text>raw:{{{greeting}}}|</mj-text>
+      </mj-column>
+    </mj-section>
+    {{{content}}}
+  </mj-body>
+</mjml>`)
+      write('data.mjml', `<!-- @meta
+layout: data.mjml
+greeting: "A & B {{name}}"
+-->
+<!-- @styles -->
+.custom { color: {{color}}; }
+<!-- @endstyles -->
+<!-- @content -->
+<mj-section><mj-column><mj-text>content:{{name}}|</mj-text></mj-column></mj-section>
+<!-- @endcontent -->`)
+    })
+
+    for (const name of [
+      '{{other}}',
+      '{{{other}}}',
+      '{{#each this}}{{this}}{{/each}}',
+      '{{#if'
+    ]) {
+      test(`should print ${name} literally`, async () => {
+        const html = await app.compileHtmlBody('data', { name, other: 'OTHER-VALUE' }, 'de')
+
+        assert.ok(html.includes(`name:${name}|`), 'should be literal in layout')
+        assert.ok(html.includes(`content:${name}|`), 'should be literal in content')
+        assert.ok(html.includes(`greeting:A &amp; B ${name}|`), 'should be literal in front matter')
+        assert.ok(html.includes(`raw:A & B ${name}|`), 'should be literal in unescaped front matter')
+        assert.doesNotMatch(html, /OTHER-VALUE/, 'should not evaluate data')
+      })
+    }
+
+    test('should render placeholders and escape data once', async () => {
+      const html = await app.compileHtmlBody('data', { name: '<b>Jo</b>', color: 'red' }, 'de')
+      const escaped = '&lt;b&gt;Jo&lt;/b&gt;'
+
+      assert.ok(html.includes(`name:${escaped}|`), 'should escape in layout')
+      assert.ok(html.includes(`content:${escaped}|`), 'should escape in content')
+      assert.ok(html.includes(`greeting:A &amp; B ${escaped}|`), 'should escape in front matter')
+      assert.ok(html.includes(`raw:A & B ${escaped}|`), 'should escape data in unescaped front matter')
+      assert.match(html, /\.custom.*color.*red/, 'should render styles')
+    })
+  })
 })
