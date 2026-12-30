@@ -198,6 +198,9 @@ All options can be managed via `.env` file and/or inline configuration as seen a
 Send a `template` rendered with `data` `to` a recipient with a `subject`.
 (In an optional language set by `locale`). Returns a Promise.
 
+A `subject` in the template's front matter takes precedence over the `subject`
+parameter. The parameter is used as it is, placeholders in it are not replaced.
+
 `to`, `cc` and `bcc` each accept either a single address string or an array of
 address strings, so you can reach multiple recipients in one call:
 
@@ -287,6 +290,12 @@ When sending fails, the promise rejects with an error:
 Compile a `template` with `data` and optional `locale` to an HTML string. Returns a Promise.
 
 ## Changelog
+
+### 3.2.2
+
+- security-relevant hardening of template rendering, updating is recommended for all users; details will follow in a security advisory
+- layout, content and front matter are rendered separately, values in `data` are always printed as text
+- via Postal API, the `subject` parameter of `sendMail` is used as it is; placeholders are only replaced in a `subject` from the template's front matter
 
 ### 3.2.1
 
