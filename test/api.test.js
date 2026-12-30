@@ -205,6 +205,18 @@ describe('sendmail: postal', () => {
     assert.ok(mock.isDone(), 'should send message with provided subject to postal')
   })
 
+  test('should use provided subject as it is', async () => {
+    const subject = 'Hello {{name}} {{#if'
+    const mock = postalMock(app, 200, { subject })
+
+    const payload = defaultPayload()
+    payload.subject = subject
+    payload.data = { name: 'OTHER-VALUE' }
+
+    await app.sendMail(payload)
+    assert.ok(mock.isDone(), 'should send subject without evaluating it')
+  })
+
   test('should not require subject parameter when template has frontmatter subject', async () => {
     const mock = postalMock(app, 200, {
       subject: 'Jane Smith invited you to "Product Launch"'

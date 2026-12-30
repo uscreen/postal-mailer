@@ -205,6 +205,9 @@ All options can be managed via `.env` file and/or inline configuration as seen a
 Send a `template` rendered with `data` `to` a recepient with a `subject`.
 (In an optional language set by `locale`)
 
+A `subject` in the template's front matter takes precedence over the `subject`
+parameter. The parameter is used as it is, placeholders in it are not replaced.
+
 ##### Result
 
 The promise resolves to a plain object. `__pmtransport` names the transport used,
@@ -235,6 +238,12 @@ When sending fails, the promise rejects:
 - SMTP: with an `Error` with nodemailer's `code`, `responseCode`, `response` and `command`, where available
 
 ## Changelog
+
+### 1.2.2
+
+- security-relevant hardening of template rendering, updating is recommended for all users; details will follow in a security advisory
+- layout, content and front matter are rendered separately, values in `data` are always printed as text
+- via Postal API, the `subject` parameter of `sendMail` is used as it is; placeholders are only replaced in a `subject` from the template's front matter
 
 ### 1.2.1
 
