@@ -3,3 +3,4 @@ publicHoistPattern:
   - "*eslint*"
 overrides:
   html-minifier: npm:htmlnano
+  tinypool: ^2.1.2
