@@ -246,6 +246,21 @@ another: invalid: line
     assert.match(html, /Content with malformed meta/, 'should compile despite malformed front matter')
   })
 
+  for (const language of ['js', 'javascript']) {
+    test(`should refuse ${language} front matter without running it`, async () => {
+      fs.writeFileSync(path.join(testDir, 'de', 'test-script.mjml'), `<!-- @meta ${language}
+{ title: (globalThis.frontMatterRan = true) }
+-->
+<mjml><mj-body></mj-body></mjml>`)
+
+      await assert.rejects(
+        () => app.compileHtmlBody('test-script', {}, 'de'),
+        /JavaScript front matter is not supported/
+      )
+      assert.strictEqual(globalThis.frontMatterRan, undefined, 'should not run code')
+    })
+  }
+
   describe('data containing handlebars expressions', () => {
     const write = (file, content) =>
       fs.writeFileSync(path.join(testDir, 'de', file), content)
